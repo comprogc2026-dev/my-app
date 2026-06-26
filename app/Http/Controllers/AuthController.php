@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use App\Services\ActivityLogService;
 use App\Models\User;
 
 
@@ -28,6 +29,16 @@ class AuthController extends Controller
         // Attempt to login the user
         if(Auth::attempt($credentials)){
             // Authentication passed...
+
+            // Log the Activity
+            ActivityLogService::log(
+                'user.login',
+                Auth::user(),
+                [
+                    'email' => Auth::user()->email,
+                    'role' => Auth::user()->role
+                ]
+            );
             return redirect()->route('dashboard');
         }
 
@@ -39,6 +50,16 @@ class AuthController extends Controller
     // Process the Logout
     public function logout()
     {
+        // Log the Activity
+        ActivityLogService::log(
+            'user.logout',
+            Auth::user(),
+            [
+                'email' => Auth::user()->email,
+                'role' => Auth::user()->role
+            ]
+        );
+
         Auth::logout();
         Session::flush();
         return redirect()->route('login');
@@ -78,6 +99,17 @@ class AuthController extends Controller
                     'from_registration' => 1
                 ]);
             });
+
+            // Log the Activity
+            ActivityLogService::log(
+                'user.register',
+                $user,
+                [
+                    'email' => $user->email,
+                    'role' => $user->role,
+                    'from_registration' => $user->from_registration ? 'Inorganic' : 'Organic'
+                ]
+            );
 
             // Redirect to login page after successful registration
             return redirect()->route('login')

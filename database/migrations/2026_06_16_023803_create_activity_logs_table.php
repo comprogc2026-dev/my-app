@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('activity_logs', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('user_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('user_id')->nullable()->constrained()->cascadeOnDelete();
             $table->string('action')->comment('e.g., user.created, user.updated, user.deleted, user.restored');
             $table->string('subject_type')->nullable();
             $table->unsignedBigInteger('subject_id')->nullable();
